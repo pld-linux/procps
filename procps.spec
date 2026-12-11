@@ -55,7 +55,7 @@ BuildRequires:	tar >= 1:1.22
 BuildRequires:	xz
 Requires:	/sbin/ldconfig
 Requires:	fileutils
-%{?with_systemd:Requires:	systemd-libs >= 1:254}
+%{?with_systemd:Requires:	systemd-libs%{?_isa} >= 1:254}
 Obsoletes:	procps-X11 < 2.0.2
 BuildRoot:	%{tmpdir}/%{name}-%{version}-root-%(id -u -n)
 
@@ -125,7 +125,7 @@ Summary:	libproc header files
 Summary(pl.UTF-8):	Pliki nagłówkowe libproc
 License:	LGPL
 Group:		Development/Libraries
-Requires:	%{name} = %{epoch}:%{version}-%{release}
+Requires:	%{name}%{?_isa} = %{epoch}:%{version}-%{release}
 
 %description devel
 libproc header files.
@@ -138,7 +138,7 @@ Summary:	Static libproc library
 Summary(pl.UTF-8):	Statyczna biblioteka libproc
 License:	LGPL
 Group:		Development/Libraries
-Requires:	%{name}-devel = %{epoch}:%{version}-%{release}
+Requires:	%{name}-devel%{?_isa} = %{epoch}:%{version}-%{release}
 
 %description static
 Static version of libproc library.
@@ -167,19 +167,20 @@ cd ..
 %{__autoheader}
 %{__automake}
 %configure \
-	--disable-silent-rules \
-	%{__enable_disable static_libs static} \
-	%{?with_elogind:--with-elogind} \
-	%{?with_systemd:--with-systemd} \
+	--sbindir=/sbin \
 	--disable-kill \
 	%{?with_selinux:--enable-libselinux} \
 	%{!?with_pidof:--disable-pidof} \
 	--enable-sigwinch \
+	--disable-silent-rules \
 	--enable-skill \
+	%{__enable_disable static_libs static} \
 	--enable-w-from \
 	--enable-watch8bit \
 	--enable-wide-percent \
-	--sbindir=/sbin
+	%{?with_elogind:--with-elogind} \
+	%{?with_systemd:--with-systemd}
+
 %{__make}
 
 %if %{with tests}
@@ -231,8 +232,8 @@ rm -rf $RPM_BUILD_ROOT
 %files -f procps-ng.lang
 %defattr(644,root,root,755)
 %doc AUTHORS doc/{FAQ,TODO,bugs.md} NEWS
-%attr(755,root,root) /%{_lib}/libproc2.so.*.*
-%ghost %attr(755,root,root) /%{_lib}/libproc2.so.1
+/%{_lib}/libproc2.so.*.*
+%ghost /%{_lib}/libproc2.so.1
 %attr(755,root,root) /bin/ps
 %if %{with pidof}
 %attr(755,root,root) /bin/pidof
@@ -298,7 +299,7 @@ rm -rf $RPM_BUILD_ROOT
 
 %files devel
 %defattr(644,root,root,755)
-%attr(755,root,root) %{_libdir}/libproc2.so
+%{_libdir}/libproc2.so
 %{_includedir}/libproc2
 %{_pkgconfigdir}/libproc2.pc
 %{_mandir}/man3/procps.3*
